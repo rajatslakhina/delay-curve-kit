@@ -63,6 +63,15 @@ public struct SurvivalCurve: Sendable, Hashable {
     /// The `nil` is the median of a curve that stops at 0.62 — a real and common situation on an
     /// early panel, and one where reporting the largest observed tick instead would be a fabricated
     /// number that looks like a measurement.
+    ///
+    /// **Exact ties land on whichever side the arithmetic puts them.** Survival is accumulated as a
+    /// running product, so a step whose value is mathematically exactly `level` can come out a bit
+    /// above it and be stepped past. A real case: on the sequence `1,2,2,3,4,4,5,6,7,8,9,11` with
+    /// two requests still waiting, survival at t5 is exactly `13/14 x 11/13 x 10/11 x 8/10 x 7/8`,
+    /// which is one half — and the product evaluates to `0.5000000000000001`, so the median comes
+    /// back as t6. No epsilon is applied here, because a tolerance chosen to fix this case would
+    /// silently move every other boundary too. A caller who needs tie behaviour they control should
+    /// read `points` and compare survival themselves.
     public func firstTick(atOrBelow level: Double) -> Int? {
         points.first { $0.survival <= level }?.time
     }
