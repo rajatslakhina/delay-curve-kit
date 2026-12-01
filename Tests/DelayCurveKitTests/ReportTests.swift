@@ -90,7 +90,7 @@ struct CurveEstimatorTests {
         let statistics = await estimator.statistics
         #expect(statistics.estimates == 4)
         #expect(statistics.cached == 2)
-        #expect(await estimator.capacity == 2)
+        #expect(estimator.capacity == 2)
     }
 
     @Test func aCapacityBelowOneIsClampedRatherThanRefused() async {
